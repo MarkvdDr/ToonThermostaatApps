@@ -1,0 +1,3 @@
+module energievandaag
+EnergievandaagIndicator 1.0 EnergievandaagIndicator.qml
+EnergievandaagTileBody 1.0 EnergievandaagTileBody.qml

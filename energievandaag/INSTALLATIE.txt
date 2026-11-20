@@ -1,0 +1,133 @@
+Energie vandaag 3.0.0
+=====================
+
+Ontwerp 3.0.0
+-------------
+Detailscherm (referentie 800x480; schaalt mee met het werkelijke scherm):
+- achtergrond #DDDDDD over het hele scherm, kaarten van 376x342 op x16 en
+  x408 en een voetregel van 52 px onderaan (y416-468);
+- koptekst y0-56 met alleen een grijs contour-huisje (raakvlak 56x56,
+  middelpunt 43,28), de titel gecentreerd op x400 en de datum rechts op x784;
+- kaarten met vaste rijen: kop 28, waarde 60 met kostenblok rechts,
+  samenvatting 16, legenda 16 en een grafiek van 116 px met labels; 8 px
+  tussen de rijen;
+- kostenlabel 13 px met regelhoogte 16 en het bedrag 24/600 met regelhoogte
+  28; het kostenblok is minstens 72 px breed;
+- grafiek: de grootste afwijking vult de halve hoogte, de schaal heeft een
+  ondergrens van 10% van het gemiddelde, staven zijn minimaal 2 px en de
+  gestippelde gemiddeldelijn loopt over de volle breedte;
+- labels: bij 1-7 dagen waarde en weekdag, bij 8-14 dagen de weekdagletter en
+  bij 15-30 dagen "n dagen terug" links en "vandaag" rechts;
+- voetregel: "Vergelijk met de vorige", - en + van 48x48, het aantal in
+  22/600 en "dag"/"dagen"; instelbaar van 1 t/m 30, met 150 ms debounce en
+  herhaling bij ingedrukt houden;
+- alleen zolang geen tarief is ingesteld staat rechts de melding "Tarief niet
+  ingesteld" met de knop "Instellen" (hoogte 52, knop 44, radius 10).
+
+Home-tegels (referentie 230x158):
+- icoon, titel en verschil-chip bovenin, daaronder de waarde met eenheid;
+- hulptekst met gemiddelde en periode op één regel;
+- afwijkingsgrafiek van 44 px, onderaan verankerd, met dezelfde
+  schaalondergrens van 10%;
+- de tegel schaalt mee met de werkelijke tegelmaat; er is geen modeltak.
+
+Toon 1 en Toon 2
+----------------
+Eén codebasis en één layout voor beide modellen. De maten hierboven zijn de
+referentie bij 800x480. Het detailscherm staat in een Item van 800x480 dat met
+Math.min(parent.width / 800, parent.height / 480) wordt geschaald en
+gecentreerd. De tegel schaalt met Math.min(parent.width / 230,
+parent.height / 158). Er wordt niet op modelnaam of versienummer getest.
+Wijkt de werkelijke schermmaat bij het openen sterk af, dan volgt één
+waarschuwing in het log; de layout blijft werken.
+
+De app gebruikt QtQuick 2.1 en alleen de modules die de stock-apps op beide
+modellen gebruiken. De grafiek bestaat uit Rectangle- en Text-items; er zijn
+geen Canvas-, ShaderEffect-, blur- of laag-effecten en geen animaties per
+staaf.
+
+
+Taal
+----
+De app volgt de taal van de Toon (TSC-instellingen). Nederlands blijft
+Nederlands; elke andere taal toont Engelse teksten. Na het wijzigen van de
+taal is een herstart van de Toon nodig.
+
+
+Tarieven 3.0.0
+--------------
+De tarieven worden overgenomen uit het TSC-instellingenmenu. De app leest
+eerst /qmf/config/config_happ_pwrusage.xml en anders
+/HCBv2/config/config_happ_pwrusage.xml. Ontbreekt het bestand of een tarief,
+dan toont de kaart "€ —" en verschijnt rechts in de voetregel de melding
+"Tarief niet ingesteld" met de knop "Instellen". Die knop opent een
+uitlegpaneel met TSC-instructie en technische status; de melding verdwijnt
+zodra de tarieven compleet zijn.
+
+
+Vastgestelde bug
+----------------
+De tariefgegevens uit config_happ_pwrusage.xml zijn correct. Dit bestand bevat geen
+actuele dagstanden. Het dagverbruik moet uit hcb_rrd komen.
+
+De defecte versie combineerde readableTime=1 met een vaste datumparser en gebruikte
+op sommige momenten de verkeerde RRA. Versie 1.3.3 vraagt de RRD daarom op met:
+- readableTime=0
+- Unix-tijden voor from en to
+- rra=5yrhours
+
+
+Installatie
+-----------
+rm -rf /qmf/qml/apps/energievandaag
+tar xzf /tmp/energievandaag-3.0.0.tar.gz -C /qmf/qml/apps/
+chmod -R 755 /qmf/qml/apps/energievandaag
+find /qmf/qml/apps/energievandaag -name '*.qmlc' -exec rm -f {} \;
+sh /qmf/qml/apps/energievandaag/controleer-project.sh
+sync
+reboot
+
+Gebruikt de firmware /HCBv2 in plaats van /qmf, gebruik dan dezelfde stappen
+met /HCBv2/qml/apps en /HCBv2/config.
+
+Voeg beide tegels na de herstart opnieuw toe.
+
+
+Tekstkleurcorrectie 1.3.4 (historisch)
+-------------------------------------
+De tegels gebruiken zwart wanneer het scherm actief is en wit wanneer Toon gedimd is.
+Er worden geen optionele Toon-kleurproperties meer gebruikt, omdat deze op Toon 1 na
+een dimcyclus undefined kunnen worden.
+
+
+Instellingen 3.0.0
+------------------
+Het aantal vergelijkingsdagen is in het detailscherm met - en + in te stellen
+(1 t/m 30 dagen). De keuze wordt bewaard in
+/qmf/config/energievandaag.json, of in /HCBv2/config/energievandaag.json als
+die locatie op het toestel wordt gebruikt. Dat bestand staat buiten de
+app-map en blijft daardoor bij een herinstallatie van de app bewaard.
+Ontbreekt het bestand, dan geldt weer 7 dagen. Een eerder bewaarde waarde
+buiten 1-30 wordt bij het laden automatisch binnen dat bereik gebracht.
+
+
+Kleuren 3.0.0
+-------------
+Gas gebruikt #0E7C93, stroom #5B33B5, tekst #1F2430 en secundaire tekst
+#4B5361. De kaarten zijn wit op een achtergrond van #DDDDDD. In dimstand
+worden de tegels wit; de oude vaste tekstkleur uit 1.3.4/1.4.0 is daarmee
+vervallen.
+
+
+Weekindicator (historisch)
+--------------------------
+Tot en met 1.6.0 stond onder op elke tegel een balk met vijf segmenten.
+Vanaf 1.7.0 tonen de tegels een afwijkingsgrafiek met een staaf per dag en
+een verschil-chip. De vergelijking zelf is ongewijzigd: verbruik tot nu toe
+tegen het gemiddelde van de vorige dagen op hetzelfde tijdstip, zodat
+'s ochtends niet automatisch "weinig" getoond wordt.
+
+De chip is groen bij 3% of meer onder het gemiddelde, amber bij 3% of meer
+erboven en neutraal daartussen. De ondergrenzen voor een zinvolle vergelijking
+staan als minGasReference en minElectricityReference in
+EnergievandaagApp.qml.

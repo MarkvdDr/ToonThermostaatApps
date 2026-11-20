@@ -1,0 +1,122 @@
+3.0.0
+- Detailscherm gebruikt het volledige scherm: achtergrond #DDDDDD, kaarten van
+  376x342 op x16 en x408, voetregel onderaan; geen klein binnenpaneel meer.
+- Koptekst met alleen een grijs contour-huisje (raakvlak 56x56, middelpunt op
+  43,28), de titel gecentreerd op x400 en de datum rechts op x784. De
+  gereserveerde strook rechts is vervallen.
+- Kaarten hebben vaste rijen: kop 28, waarde 60 met kostenblok rechts,
+  samenvatting 16, legenda 16 en een grafiek van 116 px met labels. Overal
+  8 px tussenruimte, dus geen overlappende tekst meer.
+- Kostenlabel 13/16 en bedrag 24/600/28; het kostenblok is minstens 72 breed
+  en blijft ook bij "€ 123,45" naast de waarde staan.
+- Grafiek: de grootste afwijking vult de halve hoogte, de schaal heeft een
+  ondergrens van 10% van het gemiddelde (was 15%), staven zijn minimaal 2 px
+  en de gestippelde gemiddeldelijn loopt over de volle breedte.
+- Labels: bij 1-7 dagen waarde en weekdag, bij 8-14 dagen de weekdagletter en
+  bij 15-30 dagen "n dagen terug" links en "vandaag" rechts.
+- Voetregel: "Vergelijk met de vorige", - en + van 48x48, aantal 22/600 en
+  "dag"/"dagen"; 1 t/m 30, 150 ms debounce en herhaling bij vasthouden.
+- Alleen zolang geen tarief is ingesteld staat rechts de melding "Tarief niet
+  ingesteld" met de knop "Instellen" (hoogte 52, knop 44, radius 10).
+- Tegels: afwijkingsgrafiek van 44 px onderaan verankerd, inhoud 136 px,
+  schaalondergrens 10% en subtekst op één regel. Labels blijven
+  "Elektriciteit" en "Gas".
+- Eén codebasis en één layout voor Toon 1 en Toon 2 zonder modeltakken: de
+  tegel schaalt mee met de werkelijke tegelmaat en het scherm met de
+  werkelijke schermmaat; 800x480 blijft de referentie.
+- Vergelijkingsperiode weer 1 t/m 30 dagen; een bewaarde keuze buiten 1-30
+  wordt bij het laden binnen dat bereik gebracht. Bij 14 dagen of meer vervalt
+  "vorige" in de tegelhulptekst als de regel anders te breed wordt.
+- Tarief-, meter- en instellingenpaden proberen eerst /qmf en daarna /HCBv2.
+  Ontbreekt het tariefbestand, dan verschijnen "€ —" en "Tarief niet
+  ingesteld" zonder fout of crash.
+- Prestaties: schaal en staafhoogtes worden één keer per data- of
+  n-wijziging berekend, met maximaal 31 staven plus labels via Repeater en
+  zonder animatie per staaf.
+
+1.7.0
+- Nieuw ontwerp voor het detailscherm: eigen koptekst met huis-knop en datum,
+  twee witte kaarten met grote waarde, kosten, tariefregel en vergelijkingsregel.
+- Staafgrafiek per kaart: een staaf per vorige dag plus vandaag, met een
+  gestippelde gemiddeldelijn. De grafiek volgt het gekozen aantal dagen.
+- De home-tegels zijn compacter: icoon, titel, verschil-chip, grote waarde en
+  een mini-grafiek. Kosten en de vijfsegmentenindicator zijn vervallen.
+- Vergelijkingsperiode is nu 3 t/m 14 dagen (was 3 t/m 30).
+- Tariefregel blijft zichtbaar onder de kosten; ontbreekt een tarief, dan
+  opent "Instellen" een uitlegpaneel met TSC-instructie en technische status.
+- Nieuwe kleuren: gas #0E7C93, stroom #5B33B5; gedimde tegels blijven leesbaar.
+- Nieuw bestand EnergievandaagTileBody.qml (gedeelde tegelinhoud);
+  EnergievandaagIndicator.qml blijft aanwezig maar wordt niet meer gebruikt.
+- Op Toon 2 schaalt het detailscherm mee; op Toon 1 blijft de indeling 800x480.
+
+1.6.0
+- Notitie op het detailscherm: de tarieven worden overgenomen uit het
+  TSC-instellingenmenu.
+- Gas: "TSC-tarief" heet nu "Tarief".
+- Elektriciteit: bij hoog en laag tarief "Tarief laag" en "Tarief hoog"; bij één
+  tarief één regel "Tarief" met het totale verbruik.
+- Engelse vertaling: staat de TSC-taal niet op Nederlands, dan toont de app
+  Engelse teksten. Getallen krijgen dan een punt als decimaalteken.
+
+1.5.0
+- Geschikt voor zowel Toon 1 als Toon 2 (NXT) met dezelfde installatie.
+- Op Toon 2 worden de tegels 1,25x groter weergegeven: icoon, lettergroottes,
+  marges en de weekbalk.
+- Het detailscherm houdt de vaste 800x480-indeling en wordt op Toon 2 geschaald
+  en gecentreerd op het 1024x600-scherm.
+- Op Toon 1 verandert er niets aan de weergave.
+- Modeldetectie via de globale Toon-vlag isNxt, met een veilige terugval.
+
+1.4.1
+- Detailscherm opgeschoond: statusregels verschijnen alleen nog bij echte fouten.
+- Tijdstip "Bijgewerkt" en de technische RRD-regel verwijderd.
+- Tariefregel alleen zichtbaar bij een tariefprobleem.
+- Aantal vergelijkingsdagen instelbaar met - en + (3 t/m 30 dagen).
+- De gekozen periode wordt bewaard in /qmf/config/energievandaag.json.
+- Zonder bruikbare weekdata blijft de vergelijkingstekst leeg.
+
+1.4.0
+- Nieuw: indicator onderaan beide tegels die laat zien of het verbruik van vandaag
+  veel lager, lager, gelijk, hoger of veel hoger is dan afgelopen week.
+- Vergelijking: verbruik tot nu toe tegenover het gemiddelde van de vorige 7 dagen
+  op hetzelfde tijdstip (tellerstanden uit de uurreeks, lineair geinterpoleerd).
+- Naast de balk staat het verschil in procenten (bijv. +12%).
+- Zonder voldoende gegevens (minder dan 3 bruikbare dagen) of vlak na middernacht,
+  als het verbruik nog te klein is om te vergelijken, blijft de balk vaag.
+- Tegelindeling aangepast: titel, verbruik, bedrag, balk. Bedrag iets kleiner (22 px).
+- Detailscherm toont per kaart de vergelijking in tekst en dezelfde balk.
+- Nieuw bestand: EnergievandaagIndicator.qml (gedeeld door beide tegels).
+- Weekdata wordt een keer per dag opgehaald; de dagberekening zelf is ongewijzigd.
+- Grenzen aan te passen in EnergievandaagApp.qml: levelBounds, minGasReference,
+  minElectricityReference, comparisonDays.
+
+1.3.5
+- Actieve tegeltekstkleur afgestemd op de native Toon 1-interface.
+- Schermafbeelding pixelmatig gecontroleerd: dominante native tekstkleur RGB 86,86,86.
+- Actieve tekst gewijzigd van #000000 naar #565656.
+- Gedimde tekst blijft expliciet wit (#ffffff).
+- De foutvrije vaste kleurbinding uit 1.3.4 blijft behouden.
+- Energiegegevens, tarieven en RRD-berekeningen zijn ongewijzigd.
+
+1.3.4
+- Tekstkleur na dimmen en opnieuw activeren hersteld.
+- Geen afhankelijkheid meer van dimmableColors.clockTextColor of colors.clockTextColor.
+- Actieve tegeltekst is altijd expliciet zwart (#000000).
+- Gedimde tegeltekst is altijd expliciet wit (#ffffff).
+- QColor-binding blijft geldig tijdens iedere dim- en activeercyclus.
+- Energiegegevens, tarieven en RRD-berekeningen uit 1.3.3 ongewijzigd behouden.
+
+1.3.3
+- Hoofdbug verbruiksuitlezing opgelost: hcb_rrd wordt nu met readableTime=0 en Unix-tijden opgevraagd.
+- Geen afhankelijkheid meer van lokale datumtekst in RRD-verzoeken of antwoorden.
+- Quantity-loggers gebruiken uitsluitend de bewezen 5yrhours-reeks.
+- Ophalen begint twee uur voor middernacht.
+- Beginstand is de dichtstbijzijnde uurwaarde binnen 90 minuten van 00:00.
+- JSON-objecten, JSON-arrays, time/value-objecten en CSV worden ondersteund.
+- Tariefuitlezing uit het aangeleverde billingInfo-formaat blijft behouden.
+- Foutstatus per RRD-logger toegevoegd.
+- Volledige verversing bij openen en iedere vijf minuten.
+
+1.3.1
+- Verbruiksweergave hersteld.
+- Dagverbruik wordt rechtstreeks uit RRD berekend bij initialisatie.
