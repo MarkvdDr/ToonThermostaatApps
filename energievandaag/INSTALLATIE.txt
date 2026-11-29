@@ -1,4 +1,4 @@
-Energie vandaag 3.0.0
+Energie vandaag 3.1.2
 =====================
 
 Ontwerp 3.0.0
@@ -6,8 +6,10 @@ Ontwerp 3.0.0
 Detailscherm (referentie 800x480; schaalt mee met het werkelijke scherm):
 - achtergrond #DDDDDD over het hele scherm, kaarten van 376x342 op x16 en
   x408 en een voetregel van 52 px onderaan (y416-468);
-- koptekst y0-56 met alleen een grijs contour-huisje (raakvlak 56x56,
-  middelpunt 43,28), de titel gecentreerd op x400 en de datum rechts op x784;
+- de titel "Energie vandaag" en de standaard Toon-huisknop staan in de
+  topbalk van de Toon (screenTitle + HomeIconButton); de eigen koptekst
+  y0-56 houdt alleen de datum rechts op x784 (met 72 px ruimte voor het
+  tandwiel);
 - kaarten met vaste rijen: kop 28, waarde 60 met kostenblok rechts,
   samenvatting 16, legenda 16 en een grafiek van 116 px met labels; 8 px
   tussen de rijen;
@@ -25,7 +27,8 @@ Detailscherm (referentie 800x480; schaalt mee met het werkelijke scherm):
   ingesteld" met de knop "Instellen" (hoogte 52, knop 44, radius 10).
 
 Home-tegels (referentie 230x158):
-- icoon, titel en verschil-chip bovenin, daaronder de waarde met eenheid;
+- icoon (vlam of bliksem, 48x48 zonder staafdiagram), titel en
+  verschil-chip bovenin, daaronder de waarde met eenheid;
 - hulptekst met gemiddelde en periode op één regel;
 - afwijkingsgrafiek van 44 px, onderaan verankerd, met dezelfde
   schaalondergrens van 10%;
@@ -36,10 +39,11 @@ Toon 1 en Toon 2
 Eén codebasis en één layout voor beide modellen. De maten hierboven zijn de
 referentie bij 800x480. Het detailscherm staat in een Item van 800x480 dat met
 Math.min(parent.width / 800, parent.height / 480) wordt geschaald en
-gecentreerd. De tegel schaalt met Math.min(parent.width / 230,
-parent.height / 158). Er wordt niet op modelnaam of versienummer getest.
-Wijkt de werkelijke schermmaat bij het openen sterk af, dan volgt één
-waarschuwing in het log; de layout blijft werken.
+gecentreerd. Op een Toon 1 is de schaal 1,0; op een Toon 2 (1024x600) 1,25,
+met 12 px zijruimte links en rechts. De tegel schaalt met
+Math.min(parent.width / 230, parent.height / 158). Er wordt niet op
+modelnaam of versienummer getest. Alleen bij een scherm kleiner dan 640x360
+volgt één waarschuwing in het log; de layout blijft werken.
 
 De app gebruikt QtQuick 2.1 en alleen de modules die de stock-apps op beide
 modellen gebruiken. De grafiek bestaat uit Rectangle- en Text-items; er zijn
@@ -80,7 +84,7 @@ op sommige momenten de verkeerde RRA. Versie 1.3.3 vraagt de RRD daarom op met:
 Installatie
 -----------
 rm -rf /qmf/qml/apps/energievandaag
-tar xzf /tmp/energievandaag-3.0.0.tar.gz -C /qmf/qml/apps/
+tar xzf /tmp/energievandaag-3.1.2.tar.gz -C /qmf/qml/apps/
 chmod -R 755 /qmf/qml/apps/energievandaag
 find /qmf/qml/apps/energievandaag -name '*.qmlc' -exec rm -f {} \;
 sh /qmf/qml/apps/energievandaag/controleer-project.sh
@@ -98,6 +102,25 @@ Tekstkleurcorrectie 1.3.4 (historisch)
 De tegels gebruiken zwart wanneer het scherm actief is en wit wanneer Toon gedimd is.
 Er worden geen optionele Toon-kleurproperties meer gebruikt, omdat deze op Toon 1 na
 een dimcyclus undefined kunnen worden.
+
+
+Tegelinstellingen 3.1.0
+-----------------------
+Het tandwiel rechtsboven in het detailscherm opent het instellingenscherm.
+Per tegel (gas en elektriciteit, los van elkaar) kiest u:
+- Kosten: het bedrag van vandaag naast de hoeveelheid (m3 of kWh). Is er geen
+  tarief ingesteld, dan staat er € —.
+- Gemiddelde: de regel met het gemiddelde van de vorige dagen.
+- Grafiek: de balkjes met het verbruik van de vorige dagen.
+Standaard staan gemiddelde en grafiek aan en de kosten uit. De knop
+"Standaard" herstelt die keuzes; "Gereed" (of de pijl linksboven) sluit het
+scherm. Elke wijziging werkt direct door op de tegels en wordt direct bewaard.
+Het detailscherm zelf toont altijd alles.
+
+De keuzes staan in dezelfde energievandaag.json als het aantal
+vergelijkingsdagen, bijvoorbeeld:
+{"comparisonDays":7,"tiles":{"gas":{"cost":true,"average":true,"chart":true},
+ "electricity":{"cost":false,"average":true,"chart":true}}}
 
 
 Instellingen 3.0.0

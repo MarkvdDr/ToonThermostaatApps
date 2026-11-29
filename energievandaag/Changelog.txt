@@ -1,3 +1,53 @@
+3.1.2
+- Nieuw: de gas- en stroomiconen in de tegels, het detailscherm en het
+  instellingenscherm zijn nu alleen de vlam en de bliksem; het kleine
+  staafdiagram is uit de artwork gehaald. Dezelfde iconen staan nu ook in de
+  tegelkeuze op het startscherm (voorheen de Toon-icoontjes flameSmall en
+  Light48_On).
+- Nieuw: het detailscherm gebruikt de standaard Toon-huisknop in de topbalk
+  (HomeIconButton) in plaats van een eigen getekend huisje. De titel
+  "Energie vandaag" staat nu in de Toon-topbalk, zoals bij de andere apps.
+  De eigen koptekst houdt de datum en de instellingenknop.
+
+3.1.1
+- Opgelost: het detailscherm rekte de 800x480-referentie apart in x en y.
+  Op een Toon 2 (1024x600) werd de inhoud daardoor iets te breed en op
+  andere schermformaten duidelijk vervormd. De stage schaalt nu met één
+  factor, Math.min(parent.width / 800, parent.height / 480), en wordt
+  gecentreerd. Op een Toon 1 is de schaal 1,0; op een Toon 2 1,25 met
+  12 px zijruimte links en rechts.
+- De schermcontrole waarschuwt alleen nog bij een scherm kleiner dan
+  640x360, niet meer bij de normale Toon 2-afmetingen.
+- De per-tegel instellingen (kosten, gemiddelde en grafiek voor gas en
+  elektriciteit) blijven ongewijzigd, inclusief de voorbeeldkaarten en de
+  opslag in energievandaag.json.
+- Geen modeltakken: dezelfde code en dezelfde referentie-indeling voor
+  Toon 1 en Toon 2.
+
+3.1.0
+- Nieuw: instellingenknop (tandwiel) rechtsboven in het detailscherm, in
+  spiegelbeeld van de huisknop (raakvlak 56x56). De datum staat links van het
+  tandwiel.
+- Nieuw: instellingenscherm met per tegel (gas en elektriciteit, onafhankelijk
+  van elkaar) drie schakelaars: kosten naast de hoeveelheid (m3 of kWh), de
+  tekst met het gemiddelde van de vorige dagen en de staafgrafiek van de
+  vorige dagen. Boven elke kaart staat een voorbeeld van de tegel dat direct
+  meebeweegt. Knoppen: terug (chevron), Standaard (herstelt de keuzes) en
+  Gereed.
+- Standaard staan gemiddelde en grafiek aan en de kosten uit.
+- Tegel: de kosten staan rechts op dezelfde basislijn als de waarde (€ —
+  zonder tarief). Past het getal niet naast eenheid en bedrag, dan wordt het
+  getal evenredig kleiner (minimaal 50%). De eenheid staat direct achter het
+  getal. Zonder gemiddelde-tekst wordt de grafiek hoger; zonder grafiek staan
+  waarde en tekst verticaal gecentreerd.
+- De keuzes worden direct bewaard in energievandaag.json (naast
+  comparisonDays een blok "tiles"). Een bestand van een oudere versie of een
+  onleesbaar bestand geeft de standaardkeuzes. Het detailscherm toont altijd
+  alles; indeling, schaling en afmetingen van het detailscherm zijn
+  ongewijzigd ten opzichte van 3.0.0.
+- Nieuwe bestanden: EnergievandaagSettings.qml,
+  EnergievandaagSettingsCard.qml en drawables/instellingen_grijs.png.
+
 3.0.0
 - Detailscherm gebruikt het volledige scherm: achtergrond #DDDDDD, kaarten van
   376x342 op x16 en x408, voetregel onderaan; geen klein binnenpaneel meer.

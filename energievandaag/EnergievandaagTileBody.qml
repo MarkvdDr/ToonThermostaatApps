@@ -22,6 +22,26 @@ Item {
     property real reference: NaN
     property real chartScale: NaN
 
+    // Keuzes uit het instellingenscherm (tandwiel in het detailscherm).
+    property bool showCost: false
+    property string costText: ""
+    property bool showAverage: true
+    property bool showChart: true
+
+    // Verticale indeling (referentie 230x158). Met grafiek blijft de opbouw
+    // zoals voorheen; de grafiek vult de ruimte onder de waarde en de
+    // hulptekst. Zonder grafiek staan waarde en hulptekst verticaal
+    // gecentreerd in de ruimte onder de kop.
+    readonly property real regionTop: 36
+    readonly property real regionBottom: 146
+    readonly property real valueHeight: 40
+    readonly property real helpHeight: 15
+    readonly property real stackHeight: valueHeight + (showAverage ? 4 + helpHeight : 0)
+    readonly property real valueY: showChart ? regionTop
+                                   : regionTop + (regionBottom - regionTop - stackHeight) / 2
+    readonly property real helpY: valueY + valueHeight + 4
+    readonly property real chartHeight: showChart ? (showAverage ? 44 : 62) : 0
+
     readonly property color primaryColor: dimmed ? "#FFFFFF" : "#1F2430"
     readonly property color secondaryColor: dimmed ? "#A8AFBB" : "#4B5361"
     readonly property color avgLineColor: dimmed ? "#8A919E" : "#1F2430"
@@ -81,23 +101,37 @@ Item {
         }
     }
 
-    // ---- Grote waarde en eenheid ------------------------------------------
+    // ---- Grote waarde, eenheid en (optioneel) de kosten ---------------------
     Item {
         id: valueRow
-        x: 12; y: 36
+        x: 12; y: body.valueY
         width: body.width - 24
-        height: 40
+        height: body.valueHeight
+
+        // Onzichtbare meting op de volle lettergrootte: past het getal samen met
+        // eenheid en kostenbedrag niet, dan wordt het getal evenredig kleiner
+        // (minimaal 50%) in plaats van afgekapt.
+        Text {
+            id: valMeasure
+            visible: false
+            text: valTxt.text
+            font.pixelSize: 36
+            font.family: qfont.semiBold.name
+        }
+        property real costReserve: body.showCost ? costTxt.implicitWidth + 10 : 0
+        property real room: width - unitTxt.implicitWidth - 4 - costReserve
+        property real fit: valMeasure.implicitWidth > room && valMeasure.implicitWidth > 0
+                           ? Math.max(0.5, room / valMeasure.implicitWidth) : 1
 
         Text {
             id: valTxt
-            width: parent.width - unitTxt.implicitWidth - 4
+            x: 0
             height: parent.height
             text: app.nl(body.value, 2)
-            font.pixelSize: 36
+            font.pixelSize: Math.floor(36 * valueRow.fit)
             font.family: qfont.semiBold.name
             verticalAlignment: Text.AlignVCenter
             color: body.dimmed ? "#FFFFFF" : body.accent
-            elide: Text.ElideRight
             maximumLineCount: 1
         }
 
@@ -111,14 +145,28 @@ Item {
             font.family: qfont.semiBold.name
             color: body.dimmed ? "#FFFFFF" : body.accent
         }
+
+        // Kosten rechts op dezelfde basislijn als het getal.
+        Text {
+            id: costTxt
+            visible: body.showCost
+            anchors.right: parent.right
+            anchors.baseline: valTxt.baseline
+            text: body.costText
+            font.pixelSize: 20
+            font.family: qfont.semiBold.name
+            color: body.primaryColor
+            maximumLineCount: 1
+        }
     }
 
     // ---- Hulptekst: gemiddelde en periode ---------------------------------
     Text {
         id: help
-        x: 12; y: 80
+        visible: body.showAverage
+        x: 12; y: body.helpY
         width: body.width - 24
-        height: 15
+        height: body.helpHeight
         text: app.tileHelpText(body.reference, body.unit)
         font.pixelSize: 12
         font.family: qfont.regular.name
@@ -131,10 +179,11 @@ Item {
     // ---- Afwijkingsgrafiek, onderaan verankerd ----------------------------
     Item {
         id: miniChart
+        visible: body.showChart
         x: 12
         y: body.height - height - 12
         width: body.width - 24
-        height: 44
+        height: body.chartHeight
 
         property real avg: body.reference
         property real scale: body.chartScale
@@ -151,7 +200,7 @@ Item {
 
         // Gestippelde gemiddeldelijn over de volle breedte.
         Repeater {
-            model: Math.ceil(miniChart.width / 12)
+            model: body.showChart ? Math.ceil(miniChart.width / 12) : 0
             Rectangle {
                 x: index * 12
                 y: miniChart.half - 0.5
@@ -164,7 +213,7 @@ Item {
         }
 
         Repeater {
-            model: body.bars
+            model: body.showChart ? body.bars : []
             Item {
                 x: miniChart.startX + index * (miniChart.barWidth + miniChart.gap)
                 width: miniChart.barWidth

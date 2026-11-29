@@ -86,6 +86,17 @@ App {
     property bool gasTariffSet: gasRate > 0
     property bool electricityTariffSet: electricityRateNormal > 0 && electricityRateLow > 0
 
+    // Tegelinstellingen (instelbaar via het tandwiel in het detailscherm).
+    // Per brandstof en onafhankelijk van elkaar: kosten naast de hoeveelheid,
+    // de tekst met het gemiddelde van de vorige dagen en de staafgrafiek.
+    // De standaardwaarden geven de tegels zoals ze in 3.0.0 waren.
+    property bool gasShowCost: false
+    property bool gasShowAverage: true
+    property bool gasShowChart: true
+    property bool electricityShowCost: false
+    property bool electricityShowAverage: true
+    property bool electricityShowChart: true
+
     FileIO { id: p1File; source: "file:///qmf/config/config_hdrv_p1.xml" }
     FileIO { id: p1FileAlt; source: "file:///HCBv2/config/config_hdrv_p1.xml" }
     FileIO { id: tariffFile; source: "file:///qmf/config/config_happ_pwrusage.xml" }
@@ -118,7 +129,7 @@ App {
     function init() {
         registry.registerWidget("tile", gasTileUrl, this, null, {
             thumbLabel: app.t("Gas", "Gas"),
-            thumbIcon: "qrc:/tsc/flameSmall.png",
+            thumbIcon: Qt.resolvedUrl("drawables/gasverbruik_teal.png"),
             thumbCategory: "general",
             thumbWeight: 30,
             baseTileWeight: 10,
@@ -127,7 +138,7 @@ App {
         });
         registry.registerWidget("tile", electricityTileUrl, this, null, {
             thumbLabel: app.t("Elektriciteit", "Electricity"),
-            thumbIcon: "qrc:/tsc/Light48_On.png",
+            thumbIcon: Qt.resolvedUrl("drawables/elektriciteit_vandaag_paars.png"),
             thumbCategory: "general",
             thumbWeight: 31,
             baseTileWeight: 10,
@@ -484,13 +495,32 @@ App {
                 comparisonDays = limitDays(settings.comparisonDays);
                 pendingComparisonDays = comparisonDays;
             }
+            // Ontbreekt een onderdeel (bestand van een oudere versie), dan
+            // geldt de standaardwaarde; alleen echte true/false wordt overgenomen.
+            if (settings && settings.tiles) {
+                var gas = settings.tiles.gas || {};
+                var electricity = settings.tiles.electricity || {};
+                gasShowCost = boolOption(gas.cost, false);
+                gasShowAverage = boolOption(gas.average, true);
+                gasShowChart = boolOption(gas.chart, true);
+                electricityShowCost = boolOption(electricity.cost, false);
+                electricityShowAverage = boolOption(electricity.average, true);
+                electricityShowChart = boolOption(electricity.chart, true);
+            }
         } catch (error) {
             // Geen of onleesbaar settingsbestand: de standaardwaarde blijft gelden.
         }
     }
 
     function saveSettings() {
-        var text = JSON.stringify({ comparisonDays: comparisonDays });
+        var text = JSON.stringify({
+            comparisonDays: comparisonDays,
+            tiles: {
+                gas: { cost: gasShowCost, average: gasShowAverage, chart: gasShowChart },
+                electricity: { cost: electricityShowCost, average: electricityShowAverage,
+                               chart: electricityShowChart }
+            }
+        });
         try {
             if (settingsFile.write(text)) return;
         } catch (error) {
@@ -509,6 +539,56 @@ App {
         } catch (putError) {
             // Niet kunnen bewaren mag de app niet blokkeren.
         }
+    }
+
+    function boolOption(value, fallback) {
+        return value === true || value === false ? value : fallback;
+    }
+
+    // kind: "gas" of "electricity"; option: "cost", "average" of "chart".
+    function tileOption(kind, option) {
+        if (kind === "gas") {
+            if (option === "cost") return gasShowCost;
+            if (option === "average") return gasShowAverage;
+            if (option === "chart") return gasShowChart;
+        } else if (kind === "electricity") {
+            if (option === "cost") return electricityShowCost;
+            if (option === "average") return electricityShowAverage;
+            if (option === "chart") return electricityShowChart;
+        }
+        return false;
+    }
+
+    function setTileOption(kind, option, value) {
+        var on = value === true;
+        if (kind === "gas") {
+            if (option === "cost") gasShowCost = on;
+            else if (option === "average") gasShowAverage = on;
+            else if (option === "chart") gasShowChart = on;
+            else return;
+        } else if (kind === "electricity") {
+            if (option === "cost") electricityShowCost = on;
+            else if (option === "average") electricityShowAverage = on;
+            else if (option === "chart") electricityShowChart = on;
+            else return;
+        } else {
+            return;
+        }
+        saveSettings();
+    }
+
+    function toggleTileOption(kind, option) {
+        setTileOption(kind, option, !tileOption(kind, option));
+    }
+
+    function resetTileOptions() {
+        gasShowCost = false;
+        gasShowAverage = true;
+        gasShowChart = true;
+        electricityShowCost = false;
+        electricityShowAverage = true;
+        electricityShowChart = true;
+        saveSettings();
     }
 
     function requestComparisonDays(value) {

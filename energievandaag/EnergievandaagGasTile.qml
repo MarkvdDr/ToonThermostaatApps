@@ -17,6 +17,10 @@ Tile {
         trend: app.gasTrend
         reference: app.gasReference
         chartScale: app.gasChartScale
+        showCost: app.gasShowCost
+        costText: app.costText(app.gasCost, app.gasTariffSet)
+        showAverage: app.gasShowAverage
+        showChart: app.gasShowChart
         dimmed: typeof dimState !== "undefined" ? dimState === true : false
     }
 }

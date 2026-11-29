@@ -17,6 +17,10 @@ Tile {
         trend: app.electricityTrend
         reference: app.electricityReference
         chartScale: app.electricityChartScale
+        showCost: app.electricityShowCost
+        costText: app.costText(app.electricityCost, app.electricityTariffSet)
+        showAverage: app.electricityShowAverage
+        showChart: app.electricityShowChart
         dimmed: typeof dimState !== "undefined" ? dimState === true : false
     }
 }

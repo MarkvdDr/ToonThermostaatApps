@@ -6,41 +6,39 @@ Screen {
     // De Screen vult het schermgedeelte van de Toon; zonder deze anker heeft
     // de root geen afmetingen en kan de schaal hieronder niet berekend worden.
     anchors.fill: parent
-    // Het ontwerp heeft een eigen koptekst; de titelbalk van de Toon blijft
-    // daarom leeg en de bijbehorende knoppen zijn uitgeschakeld.
-    screenTitle: ""
+    // Standaard Toon-gedrag: de titel staat in de topbalk van de Toon en de
+    // standaard huisknop (HomeIconButton) linksboven is zichtbaar, net als
+    // bij de andere apps. De eigen koptekst hieronder houdt de datum en het
+    // tandwiel.
+    screenTitle: app.t("Energie vandaag", "Energy today")
     hasBackButton: false
-    hasHomeButton: false
     onShown: {
         app.forceSync();
         tariffPanelOpen = false;
         headerDate = app.dateLabel();
-        // De Stage kan bij het openen de standaardknoppen aanzetten; daarom
-        // hier opnieuw uitzetten, zoals de ToonStore-schermen doen.
-        hasBackButton = false;
-        hasHomeButton = false;
     }
 
     property bool tariffPanelOpen: false
+    // Instellingen van de tegels (tandwiel rechtsboven).
+    property bool settingsOpen: false
+    // Bij het verlaten van het scherm sluit het instellingenscherm weer.
+    onVisibleChanged: { if (!visible) settingsOpen = false; }
     property string headerDate: app.dateLabel()
 
+    // Eén uniforme schaal voor de 800×480-referentie. Zo blijven de
+    // verhoudingen gelijk op een Toon 1 (800×480) en een Toon 2 (1024×600);
+    // de stage wordt daarna gecentreerd.
+    readonly property real uiScale: Math.min((parent ? parent.width : width) / 800,
+                                             (parent ? parent.height : height) / 480)
+
     Component.onCompleted: {
-        // Beide modellen horen 800x480 te zijn; wijkt de werkelijke maat sterk
-        // af, dan is dat een firmware- of emulatorafwijking. Eenmalig melden,
-        // zonder de layout te breken.
+        // Toon 1 is 800×480 en Toon 2 is 1024×600. Alleen bij een echt te
+        // klein scherm volgt één waarschuwing in het log; de layout blijft
+        // werken.
         var w = width > 0 ? width : (parent ? parent.width : 0);
         var h = height > 0 ? height : (parent ? parent.height : 0);
-        if (w > 0 && h > 0 && (w < 800 || h < 480 || Math.abs(w / h - 800 / 480) > 0.05))
-            console.warn("Energievandaag: onverwachte schermafmeting " + w + "x" + h);
-    }
-
-    function goHome() {
-        // stage is de globale Toon-navigatie. De hide()-terugval houdt de knop
-        // bruikbaar wanneer een ander platform stage niet aanbiedt.
-        if (typeof stage !== "undefined" && stage && stage.navigateHome)
-            stage.navigateHome();
-        else
-            hide();
+        if (w > 0 && h > 0 && (w < 640 || h < 360))
+            console.warn("Energievandaag: scherm te klein (" + w + "x" + h + ")");
     }
 
     // De achtergrond vult het hele scherm, ook als de referentiestage op een
@@ -54,16 +52,16 @@ Screen {
         id: detailStage
         width: 800
         height: 480
-        x: 0
-        y: 0
-        // Schaal de 800×480 referentielaag evenredig naar de werkelijke
-        // schermroot (800×480 op een echte Toon, ~800×417 in ToonSim omdat de
-        // Toon-kop de bovenste ~63 px inneemt). Op 800×480 is de schaal (1,1);
-        // anders vult de inhoud het scherm zonder centreren of zijruimte.
+        anchors.centerIn: parent
+        // Schaal de 800×480-referentie met één factor, zodat de verhoudingen
+        // op ieder scherm gelijk blijven. De stage wordt gecentreerd; de rand
+        // eromheen heeft dezelfde achtergrondkleur. origin.x/y in plaats van
+        // Qt.point voorkomt de Qt-waarschuwing QPointF/QVector3D.
         transform: Scale {
-            origin: Qt.point(0, 0)
-            xScale: parent.width / 800
-            yScale: parent.height / 480
+            origin.x: 400
+            origin.y: 240
+            xScale: detailScreen.uiScale
+            yScale: detailScreen.uiScale
         }
 
         Rectangle {
@@ -72,66 +70,18 @@ Screen {
         }
 
         // ---- Koptekst -----------------------------------------------------
+        // De titel en de huisknop zitten in de standaard Toon-topbalk
+        // (screenTitle + hasHomeButton); hier staat alleen nog de datum
+        // rechtsboven, met ruimte voor het tandwiel.
         Item {
             id: header
             x: 16; y: 0
             width: 768; height: 56
 
-            // Alleen het contour-huisje, zonder wit vlak. Het aanraakvlak is
-            // 56x56 met het middelpunt op (43, 28).
-            Item {
-                id: homeButton
-                x: 15; y: 0
-                width: 56; height: 56
-
-                Item {
-                    anchors.centerIn: parent
-                    width: 20; height: 20
-
-                    Rectangle {
-                        x: 3; y: 8; width: 14; height: 11
-                        color: "transparent"
-                        border.width: 1.5
-                        border.color: "#555555"
-                        radius: 1
-                    }
-                    Rectangle {
-                        x: 2; y: 8; width: 11.3; height: 1.5
-                        color: "#555555"
-                        rotation: -45
-                        transformOrigin: Item.TopLeft
-                    }
-                    Rectangle {
-                        x: 10; y: 0; width: 11.3; height: 1.5
-                        color: "#555555"
-                        rotation: 45
-                        transformOrigin: Item.TopLeft
-                    }
-                    Rectangle {
-                        x: 9; y: 13; width: 3; height: 6
-                        color: "transparent"
-                        border.width: 1
-                        border.color: "#555555"
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: detailScreen.goHome()
-                }
-            }
-
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                text: app.t("Energie vandaag", "Energy today")
-                font.pixelSize: 24
-                font.family: qfont.regular.name
-                color: "#555555"
-            }
-
             Text {
                 anchors.right: parent.right
+                // Ruimte voor het tandwiel (raakvlak 56 px) rechts van de datum.
+                anchors.rightMargin: 72
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, 300)
                 horizontalAlignment: Text.AlignRight
@@ -141,6 +91,29 @@ Screen {
                 color: "#4B5361"
                 elide: Text.ElideRight
                 maximumLineCount: 1
+            }
+        }
+
+        // ---- Instellingenknop ---------------------------------------------
+        // Rechtsboven in de eigen koptekst: raakvlak 56x56, middelpunt op
+        // (741, 28) in de referentielaag.
+        Item {
+            id: settingsButton
+            objectName: "settingsButton"
+            x: 713; y: 0
+            width: 56; height: 56
+
+            Image {
+                anchors.centerIn: parent
+                width: 28; height: 28
+                source: "drawables/instellingen_grijs.png"
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: detailScreen.settingsOpen = true
             }
         }
 
@@ -1013,6 +986,15 @@ Screen {
                     }
                 }
             }
+        }
+
+        // ---- Instellingen van de tegels ----------------------------------
+        EnergievandaagSettings {
+            id: settingsView
+            anchors.fill: parent
+            visible: detailScreen.settingsOpen
+            z: 40
+            onClosed: detailScreen.settingsOpen = false
         }
 
         // ---- Uitlegpaneel ------------------------------------------------

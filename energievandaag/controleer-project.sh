@@ -1,7 +1,7 @@
 #!/bin/sh
 DIR=/qmf/qml/apps/energievandaag
 ERROR=0
-for FILE in EnergievandaagApp.qml EnergievandaagElektriciteitTile.qml EnergievandaagGasTile.qml EnergievandaagScreen.qml EnergievandaagIndicator.qml EnergievandaagTileBody.qml qmldir version.txt; do
+for FILE in EnergievandaagApp.qml EnergievandaagElektriciteitTile.qml EnergievandaagGasTile.qml EnergievandaagScreen.qml EnergievandaagIndicator.qml EnergievandaagTileBody.qml EnergievandaagSettings.qml EnergievandaagSettingsCard.qml qmldir version.txt; do
   if [ -f "$DIR/$FILE" ]; then echo "OK: $FILE"; else echo "ONTBREEKT: $FILE"; ERROR=1; fi
 done
 
